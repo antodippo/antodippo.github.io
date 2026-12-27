@@ -102,40 +102,35 @@
 		});
 	});
 
-	if ('IntersectionObserver' in window && sections.length) {
-		var observer = new IntersectionObserver(
-			function (entries) {
-				if (lockedId) return;
-				var visible = entries.filter(function (entry) {
-					return entry.isIntersecting;
-				});
-				if (!visible.length) return;
-				visible.sort(function (a, b) {
-					return a.boundingClientRect.top - b.boundingClientRect.top;
-				});
-				setActive(visible[0].target.id);
-			},
-			{
-				rootMargin: '-20% 0px -60% 0px',
-				threshold: 0
+	function updateActiveFromScroll() {
+		if (lockedId || !sections.length) return;
+		var atBottom =
+			window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+		if (atBottom) {
+			setActive(sections[sections.length - 1].id);
+			return;
+		}
+		var threshold = window.innerHeight * 0.28;
+		var current = sections[0].id;
+		for (var i = 0; i < sections.length; i++) {
+			if (sections[i].getBoundingClientRect().top <= threshold) {
+				current = sections[i].id;
 			}
-		);
+		}
+		setActive(current);
+	}
 
-		sections.forEach(function (section) {
-			observer.observe(section);
+	var ticking = false;
+	function onScroll() {
+		if (ticking) return;
+		ticking = true;
+		window.requestAnimationFrame(function () {
+			updateActiveFromScroll();
+			ticking = false;
 		});
 	}
 
-	window.addEventListener(
-		'scroll',
-		function () {
-			if (lockedId || !sections.length) return;
-			var atBottom =
-				window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
-			if (atBottom) {
-				setActive(sections[sections.length - 1].id);
-			}
-		},
-		{ passive: true }
-	);
+	window.addEventListener('scroll', onScroll, { passive: true });
+	window.addEventListener('resize', onScroll, { passive: true });
+	updateActiveFromScroll();
 })();
