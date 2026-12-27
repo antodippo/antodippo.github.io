@@ -17,8 +17,9 @@
 	--font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Book Antiqua", Georgia, serif;
 	--font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-	--sidebar-w: 17.5rem;
-	--content-max: 45rem;
+	--sidebar-w: 17rem;
+	--content-max: 44.75rem;
+	--layout-max: 66.5rem;
 	--radius-sm: 2px;
 	color-scheme: light;
 }
@@ -225,13 +226,22 @@ html:not([data-theme="dark"]) .icon-sun {
 	border-color: var(--accent);
 }
 
-/* Fixed Left Sidebar */
+/* Centered Site Shell & Sticky Left Sidebar */
+
+.site-shell {
+	max-width: var(--layout-max);
+	margin: 0 auto;
+	min-height: 100vh;
+	display: grid;
+	grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+	align-items: start;
+}
 
 #header {
-	position: fixed;
+	position: sticky;
 	top: 0;
-	left: 0;
-	bottom: 0;
+	height: 100vh;
+	height: 100dvh;
 	width: var(--sidebar-w);
 	background: var(--sidebar-bg);
 	border-right: 1px solid var(--border);
@@ -362,7 +372,7 @@ ul.icons a:hover {
 /* Main Content */
 
 #wrapper {
-	margin-left: var(--sidebar-w);
+	min-width: 0;
 	min-height: 100vh;
 	display: flex;
 	flex-direction: column;
@@ -373,7 +383,7 @@ ul.icons a:hover {
 }
 
 #main > section {
-	padding: 3.5rem clamp(1.5rem, 5vw, 4.5rem);
+	padding: 3.5rem 1.75rem 3.5rem clamp(1.75rem, 3.5vw, 3rem);
 	border-top: 1px solid var(--border);
 	scroll-margin-top: 1.5rem;
 }
@@ -385,6 +395,7 @@ ul.icons a:hover {
 
 .container {
 	max-width: var(--content-max);
+	width: 100%;
 }
 
 .lead {
@@ -507,6 +518,17 @@ ul.talks-list > li {
 	padding: 1.35rem 0;
 }
 
+.project-card {
+	display: grid;
+	grid-template-columns: 5rem 1fr;
+	gap: 1.15rem;
+	align-items: start;
+}
+
+.project-body {
+	min-width: 0;
+}
+
 .project-header {
 	display: flex;
 	flex-wrap: wrap;
@@ -550,6 +572,7 @@ ul.talks-list > li {
 	align-items: start;
 }
 
+.project-cover,
 .media-cover {
 	display: block;
 	border-radius: var(--radius-sm);
@@ -560,10 +583,12 @@ ul.talks-list > li {
 	transition: border-color 0.15s ease;
 }
 
+.project-cover:hover,
 .media-cover:hover {
 	border-color: var(--accent);
 }
 
+.project-cover img,
 .media-cover img {
 	width: 100%;
 	height: auto;
@@ -703,7 +728,7 @@ ul.post-list li {
 
 #footer {
 	border-top: 1px solid var(--border);
-	padding: 2rem clamp(1.5rem, 5vw, 4.5rem) 3rem;
+	padding: 2rem 1.75rem 3rem clamp(1.75rem, 3.5vw, 3rem);
 	font-size: 0.84rem;
 	color: var(--muted);
 }
@@ -721,6 +746,16 @@ ul.post-list li {
 /* Responsive Breakpoints */
 
 @media (max-width: 900px) {
+	.site-shell {
+		display: block;
+		max-width: none;
+	}
+
+	.container {
+		margin: 0 auto;
+		max-width: 42rem;
+	}
+
 	.mobile-bar {
 		display: flex;
 		align-items: center;
@@ -752,6 +787,11 @@ ul.post-list li {
 	}
 
 	#header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		height: auto;
 		width: min(18rem, 84vw);
 		transform: translateX(-100%);
 		transition: transform 0.22s ease;
@@ -777,10 +817,6 @@ ul.post-list li {
 	body.nav-open .nav-backdrop {
 		opacity: 1;
 		pointer-events: auto;
-	}
-
-	#wrapper {
-		margin-left: 0;
 	}
 
 	#main > section {
@@ -811,6 +847,17 @@ ul.post-list li {
 		margin-left: 0;
 		margin-top: 0.25rem;
 		display: flex;
+	}
+
+	.project-card {
+		grid-template-columns: 4.25rem 1fr;
+		gap: 0.9rem;
+	}
+
+	.project-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.2rem;
 	}
 
 	.media-card {
