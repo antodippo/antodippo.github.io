@@ -1,159 +1,136 @@
-/*
-	Read Only by HTML5 UP
-	html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
-*/
+(function () {
+	'use strict';
 
-(function($) {
+	var html = document.documentElement;
+	var body = document.body;
+	var STORAGE_KEY = 'darkMode';
 
-	var $window = $(window),
-		$body = $('body'),
-		$header = $('#header'),
-		$titleBar = null,
-		$nav = $('#nav'),
-		$wrapper = $('#wrapper');
+	var toggleButtons = Array.prototype.slice.call(
+		document.querySelectorAll('[data-theme-toggle]')
+	);
 
-	// Breakpoints.
-		breakpoints({
-			xlarge:   [ '1281px',  '1680px' ],
-			large:    [ '1025px',  '1280px' ],
-			medium:   [ '737px',   '1024px' ],
-			small:    [ '481px',   '736px'  ],
-			xsmall:   [ null,      '480px'  ],
+	function applyTheme(isDark) {
+		html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+		body.classList.toggle('dark-mode', isDark);
+		var label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+		toggleButtons.forEach(function (btn) {
+			btn.setAttribute('aria-label', label);
+			btn.setAttribute('title', label);
+			btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
 		});
+	}
 
-	// Play initial animations on page load.
-		$window.on('load', function() {
-			window.setTimeout(function() {
-				$body.removeClass('is-preload');
-			}, 100);
+	applyTheme(html.getAttribute('data-theme') === 'dark');
+
+	toggleButtons.forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var nextDark = html.getAttribute('data-theme') !== 'dark';
+			try {
+				localStorage.setItem(STORAGE_KEY, String(nextDark));
+			} catch (e) { /* private mode */ }
+			applyTheme(nextDark);
 		});
+	});
 
-	// Tweaks/fixes.
+	// Mobile drawer
+	var menuToggle = document.getElementById('menu-toggle');
+	var backdrop = document.getElementById('nav-backdrop');
+	var navLinks = Array.prototype.slice.call(
+		document.querySelectorAll('#nav a[href^="#"]')
+	);
 
-		// Polyfill: Object fit.
-			if (!browser.canUse('object-fit')) {
+	function setNavOpen(open) {
+		body.classList.toggle('nav-open', open);
+		if (menuToggle) {
+			menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+		}
+	}
 
-				$('.image[data-position]').each(function() {
+	if (menuToggle) {
+		menuToggle.addEventListener('click', function () {
+			setNavOpen(!body.classList.contains('nav-open'));
+		});
+	}
 
-					var $this = $(this),
-						$img = $this.children('img');
+	if (backdrop) {
+		backdrop.addEventListener('click', function () {
+			setNavOpen(false);
+		});
+	}
 
-					// Apply img as background.
-						$this
-							.css('background-image', 'url("' + $img.attr('src') + '")')
-							.css('background-position', $this.data('position'))
-							.css('background-size', 'cover')
-							.css('background-repeat', 'no-repeat');
+	document.addEventListener('keydown', function (event) {
+		if (event.key === 'Escape' && body.classList.contains('nav-open')) {
+			setNavOpen(false);
+			if (menuToggle) menuToggle.focus();
+		}
+	});
 
-					// Hide img.
-						$img
-							.css('opacity', '0');
+	// Active section scroll-spy
+	var sections = navLinks
+		.map(function (link) {
+			var id = link.getAttribute('href').slice(1);
+			return document.getElementById(id);
+		})
+		.filter(Boolean);
 
-				});
+	var lockedId = null;
+	var lockTimer = null;
 
-			}
-
-	// Header Panel.
-
-		// Nav.
-			var $nav_a = $nav.find('a');
-
-			$nav_a
-				.addClass('scrolly')
-				.on('click', function() {
-
-					var $this = $(this);
-
-					// External link? Bail.
-						if ($this.attr('href').charAt(0) != '#')
-							return;
-
-					// Deactivate all links.
-						$nav_a.removeClass('active');
-
-					// Activate link *and* lock it (so Scrollex doesn't try to activate other links as we're scrolling to this one's section).
-						$this
-							.addClass('active')
-							.addClass('active-locked');
-
-				})
-				.each(function() {
-
-					var	$this = $(this),
-						id = $this.attr('href'),
-						$section = $(id);
-
-					// No section for this link? Bail.
-						if ($section.length < 1)
-							return;
-
-					// Scrollex.
-						$section.scrollex({
-							mode: 'middle',
-							top: '5vh',
-							bottom: '5vh',
-							initialize: function() {
-
-								// Deactivate section.
-									$section.addClass('inactive');
-
-							},
-							enter: function() {
-
-								// Activate section.
-									$section.removeClass('inactive');
-
-								// No locked links? Deactivate all links and activate this section's one.
-									if ($nav_a.filter('.active-locked').length == 0) {
-
-										$nav_a.removeClass('active');
-										$this.addClass('active');
-
-									}
-
-								// Otherwise, if this section's link is the one that's locked, unlock it.
-									else if ($this.hasClass('active-locked'))
-										$this.removeClass('active-locked');
-
-							}
-						});
-
-				});
-
-		// Title Bar.
-			$titleBar = $(
-				'<div id="titleBar">' +
-					'<a href="#header" class="toggle"></a>' +
-					'<span class="title">' + $('#logo').html() + '</span>' +
-				'</div>'
-			)
-				.appendTo($body);
-
-		// Panel.
-			$header
-				.panel({
-					delay: 500,
-					hideOnClick: true,
-					hideOnSwipe: true,
-					resetScroll: true,
-					resetForms: true,
-					side: 'right',
-					target: $body,
-					visibleClass: 'header-visible'
-				});
-
-	// Scrolly.
-		$('.scrolly').scrolly({
-			speed: 1000,
-			offset: function() {
-
-				if (breakpoints.active('<=medium'))
-					return $titleBar.height();
-
-				return 0;
-
+	function setActive(id) {
+		navLinks.forEach(function (link) {
+			var active = link.getAttribute('href') === '#' + id;
+			link.classList.toggle('active', active);
+			if (active) {
+				link.setAttribute('aria-current', 'true');
+			} else {
+				link.removeAttribute('aria-current');
 			}
 		});
+	}
 
-})(jQuery);
+	navLinks.forEach(function (link) {
+		link.addEventListener('click', function () {
+			var id = link.getAttribute('href').slice(1);
+			lockedId = id;
+			setActive(id);
+			setNavOpen(false);
+			if (lockTimer) clearTimeout(lockTimer);
+			lockTimer = setTimeout(function () {
+				lockedId = null;
+			}, 750);
+		});
+	});
+
+	function updateActiveFromScroll() {
+		if (lockedId || !sections.length) return;
+		var atBottom =
+			window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+		if (atBottom) {
+			setActive(sections[sections.length - 1].id);
+			return;
+		}
+		var threshold = window.innerHeight * 0.28;
+		var current = sections[0].id;
+		for (var i = 0; i < sections.length; i++) {
+			if (sections[i].getBoundingClientRect().top <= threshold) {
+				current = sections[i].id;
+			}
+		}
+		setActive(current);
+	}
+
+	var ticking = false;
+	function onScroll() {
+		if (ticking) return;
+		ticking = true;
+		window.requestAnimationFrame(function () {
+			updateActiveFromScroll();
+			ticking = false;
+		});
+	}
+
+	window.addEventListener('scroll', onScroll, { passive: true });
+	window.addEventListener('resize', onScroll, { passive: true });
+	updateActiveFromScroll();
+})();

@@ -64,10 +64,10 @@
 		if (softwareArticle) {
 			var projectH4 = softwareArticle.querySelector('h4');
 			var projectName = cleanText(projectH4 ? projectH4.textContent : '');
-			if (projectName && text.toLowerCase() === 'github') {
+			if (projectName && /^github\b/i.test(text)) {
 				return truncate(projectName + ' \u2014 GitHub', MAX_LABEL_LEN);
 			}
-			if (projectName && /^https?:\/\//i.test(text)) {
+			if (projectName && (link.classList.contains('project-site') || /^https?:\/\//i.test(text))) {
 				return truncate(projectName + ' \u2014 Site', MAX_LABEL_LEN);
 			}
 			if (text || projectName) {
@@ -78,7 +78,10 @@
 		var softwareLi = link.closest('#software li');
 		if (softwareLi && /^(slides|video)$/i.test(text)) {
 			var suffix = ' (' + text.toLowerCase() + ')';
-			var talkTitle = cleanText(softwareLi.textContent).replace(/\s*\([^()]*?(?:video|slides)[^()]*\)\s*$/i, '').trim();
+			var titleEl = softwareLi.querySelector('.talk-title');
+			var talkTitle = titleEl
+				? cleanText(titleEl.textContent)
+				: cleanText(softwareLi.textContent).replace(/\s*\([^()]*?(?:video|slides)[^()]*\)\s*$/i, '').trim();
 			if (talkTitle) {
 				var maxTitle = MAX_LABEL_LEN - suffix.length;
 				if (talkTitle.length > maxTitle) {
@@ -108,6 +111,11 @@
 			if (alt) {
 				return truncate(alt, MAX_LABEL_LEN);
 			}
+		}
+
+		var ariaLabel = cleanText(link.getAttribute('aria-label'));
+		if (ariaLabel) {
+			return truncate(ariaLabel, MAX_LABEL_LEN);
 		}
 
 		return truncate(targetHost || 'link', MAX_LABEL_LEN);
@@ -157,12 +165,16 @@
 		}, BEACON);
 	});
 
-	var toggle = document.getElementById('dark-mode-toggle');
-	if (toggle) {
+	var toggles = document.querySelectorAll('[data-theme-toggle]');
+	if (!toggles.length) {
+		var singleToggle = document.getElementById('dark-mode-toggle');
+		if (singleToggle) toggles = [singleToggle];
+	}
+	Array.prototype.forEach.call(toggles, function (toggle) {
 		toggle.addEventListener('click', function () {
 			send('theme_change', {
 				theme: document.body.classList.contains('dark-mode') ? 'dark' : 'light'
 			});
 		});
-	}
+	});
 })();
