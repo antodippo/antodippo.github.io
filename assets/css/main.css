@@ -2,14 +2,15 @@
 
 :root {
 	--bg: #f6f2ea;
-	--sidebar-bg: #f6f2ea;
+	--sidebar-bg: #ede6d8;
+	--sidebar-border: #dcd3c2;
 	--surface: #fbf8f3;
 	--surface-hover: #f0eae0;
 	--border: #dfd8cb;
 	--border-strong: #c6bda9;
 	--text: #2c2722;
 	--heading: #171411;
-	--muted: #6e655b;
+	--muted: #635a50;
 	--accent: #b44926;
 	--accent-hover: #8f371a;
 	--accent-subtle: rgba(180, 73, 38, 0.09);
@@ -26,14 +27,15 @@
 
 html[data-theme="dark"] {
 	--bg: #151311;
-	--sidebar-bg: #151311;
+	--sidebar-bg: #1d1a16;
+	--sidebar-border: #2f2923;
 	--surface: #1c1916;
 	--surface-hover: #23201c;
 	--border: #2b2621;
 	--border-strong: #3f3831;
 	--text: #d7d0c5;
 	--heading: #f2ece2;
-	--muted: #9b9286;
+	--muted: #9e9589;
 	--accent: #e09a52;
 	--accent-hover: #f0b373;
 	--accent-subtle: rgba(224, 154, 82, 0.12);
@@ -219,32 +221,32 @@ html:not([data-theme="dark"]) .icon-sun {
 }
 
 .theme-toggle {
-	border-color: var(--border-strong);
+	background: var(--surface);
+	border-color: var(--sidebar-border);
 }
 
 .theme-toggle:hover {
 	border-color: var(--accent);
 }
 
-/* Centered Site Shell & Sticky Left Sidebar */
+/* Centered Site Shell & Fixed Left Sidebar */
 
 .site-shell {
 	max-width: var(--layout-max);
 	margin: 0 auto;
 	min-height: 100vh;
-	display: grid;
-	grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-	align-items: start;
+	padding-left: var(--sidebar-w);
 }
 
 #header {
-	position: sticky;
+	position: fixed;
 	top: 0;
-	height: 100vh;
-	height: 100dvh;
+	bottom: 0;
+	left: max(0px, calc(50% - (var(--layout-max) / 2)));
 	width: var(--sidebar-w);
 	background: var(--sidebar-bg);
-	border-right: 1px solid var(--border);
+	border-left: 1px solid var(--sidebar-border);
+	border-right: 1px solid var(--sidebar-border);
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -340,7 +342,7 @@ html:not([data-theme="dark"]) .icon-sun {
 	gap: 0.5rem;
 	margin-top: 2rem;
 	padding-top: 1.25rem;
-	border-top: 1px solid var(--border);
+	border-top: 1px solid var(--sidebar-border);
 }
 
 ul.icons {
@@ -745,10 +747,20 @@ ul.post-list li {
 
 /* Responsive Breakpoints */
 
-@media (max-width: 900px) {
+@media (max-width: 960px) and (min-width: 741px) {
+	:root {
+		--sidebar-w: 14.5rem;
+	}
+
+	#header {
+		padding: 2.25rem 1.35rem 1.5rem;
+	}
+}
+
+@media (max-width: 740px) {
 	.site-shell {
-		display: block;
 		max-width: none;
+		padding-left: 0;
 	}
 
 	.container {
@@ -767,7 +779,7 @@ ul.post-list li {
 		height: 3.5rem;
 		padding: 0 1rem;
 		background: var(--sidebar-bg);
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--sidebar-border);
 	}
 
 	.mobile-title {
@@ -787,11 +799,8 @@ ul.post-list li {
 	}
 
 	#header {
-		position: fixed;
-		top: 0;
 		left: 0;
-		bottom: 0;
-		height: auto;
+		border-left: 0;
 		width: min(18rem, 84vw);
 		transform: translateX(-100%);
 		transition: transform 0.22s ease;
